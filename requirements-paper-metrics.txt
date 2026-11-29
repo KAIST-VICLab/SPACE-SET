@@ -1,0 +1,3 @@
+# Additional packages for GeoSET SpaceNet6 scoring and PNG-space paper metrics.
+pyiqa==0.1.15.post2
+pytorch-fid==0.3.0

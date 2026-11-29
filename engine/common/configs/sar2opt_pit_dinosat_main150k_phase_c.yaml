@@ -1,0 +1,144 @@
+# Phase C120-150k: connected Euler2 and last-call CFG1.5 (3NFE).
+# Same GT/teacher no-REL objective; all dual branches train, REPA projector frozen.
+# Student starts from raw Phase B with its Adam; teacher uses Phase B EMA.
+# D weights, spectral-norm buffers and Adam also continue from Phase B.
+# At the C boundary, D retains its constant LR5e-5 and weight decay0.01.
+phase: train
+seed: 2025
+work_dir: __SPACESET_OUTPUT__/sar2opt_pit_dinosat_main150k_ab8_c4_constlr5e5_ema999_dwd01/full
+source_checkpoint: __SPACESET_OUTPUT__/spa/milestones/checkpoint-120000
+teacher_checkpoint: __SPACESET_OUTPUT__/spa/milestones/checkpoint-120000
+resume_from_checkpoint: __SPACESET_OUTPUT__/spa/milestones/checkpoint-120000
+final_num_processes: 2
+teacher_supervision: false
+teacher_gan_unconditional: false
+gt_teacher_gan_unconditional: true
+train_dual_branches: true
+teacher_l1_final_scale: 4.0
+unroll_inherited_grad_scale: 0.1
+pixrestore_stability: false
+teacher_l1_weight: 0.5
+teacher_lpips_weight: 0.5
+teacher_dino_weight: 0.5
+teacher_microbatch_size: 1
+relation_loss_weight: 0.0
+train_feeder: feeders.feeder.SAROptFeeder
+train_feeder_args:
+  dataroot: __SPACESET_DATA__/SAR2OPT/
+  listroot: __SPACESET_REFLOWSET__/splits/sar2opt/train_eo_list.txt
+  load_size: 600
+  crop_size: 512
+  center_crop: false
+  hflip: true
+  vflip: true
+  rot: true
+  seeded_augmentation: true
+test_feeder: feeders.feeder.SAROptFeeder
+test_feeder_args:
+  dataroot: __SPACESET_DATA__/SAR2OPT/
+  listroot: __SPACESET_REFLOWSET__/splits/sar2opt/test_eo_list.txt
+  load_size: 600
+  crop_size: 512
+num_worker: 4
+batch_size: 4
+test_batch_size: 1
+gradient_accumulation_steps: 2
+mixed_precision: bf16
+gradient_checkpointing: false
+pit_gradient_checkpointing: true
+freeze_backbone: false
+patch_size: 16
+opt_token_dim: 1024
+opt_patch_embed_type: conv_patch_bottleneck
+opt_patch_embed_bottleneck_dim: 256
+prediction_type: x0
+gamma: 1.0
+flow_time_convention: unscaled
+flow_timestep_eps: 0.05
+flow_timestep_sampling: uniform
+force_zero_t_ratio: 0.0
+condition_drop_prob: 0.0
+second_step_condition_drop_prob: 0.1
+learning_rate: 5.0e-05
+backbone_lr_scale: 1.0
+weight_decay: 0.01
+max_grad_norm: 1.0
+lr_scheduler: constant
+num_iter: 150000
+lr_scheduler_num_steps: 150000
+num_warmup: 0
+cosine_min_ratio: 1.0
+use_ema: true
+ema_decay: 0.999
+eval_weights: ema
+init_weights: raw
+repa_loss_weight: 0.5
+repa_block: 8
+repa_dim: 1024
+repa_model_name_or_path: __SPACESET_DINO_SAT__
+repa_revision: null
+repa_input_size: 512
+repa_microbatch_size: 1
+repa_teacher_dtype: bf16
+repa_trust_remote_code: false
+repa_time_gamma: 0.0
+repa_timestep_weighting: none
+pixelgen_lpips_weight: 0.5
+pixelgen_dino_weight: 0.5
+pixelgen_t_min: 0.5
+pixelgen_start_step: 0
+pixelgen_warmup_steps: 0
+pixelgen_time_gamma: 1.0
+perceptual_time_eps: 0.05
+pixelgen_feature_checkpointing: true
+pixelgen_dino_model_name_or_path: __SPACESET_DINO_SAT__
+pixelgen_dino_revision: null
+pixelgen_microbatch_size: 1
+dists_loss_weight: 0.0
+dino_layers:
+- 2
+- 5
+- 9
+- 13
+- 17
+- 21
+dino_feature_dim: 1024
+dino_hidden_dim: 512
+patchgan_discriminator_type: dino_multilayer
+patchgan_loss_weight: 0.6
+non_gan_normalization: false
+patchgan_start_step: 0
+patchgan_clean_t_min: 0.5
+patchgan_warmup_steps: 0
+patchgan_learning_rate: 5.0e-05
+patchgan_backbone_lr_scale: 0.0
+patchgan_freeze_backbone: true
+patchgan_weight_decay: 0.01
+patchgan_max_grad_norm: 1.0
+patchgan_microbatch_size: 1
+inference_sampler: euler
+num_inference_steps: 2
+guidance_scale: 1.5
+guidance_interval_min: 0.25
+guidance_interval_max: 0.75
+sway_sampling_coef: 0.0
+val_len: 1000000000
+full_val_metrics: true
+val_dists: true
+eval_epoch: 0
+eval_update_interval: 180
+log_iter: 10
+tensorboard: true
+tensorboard_flush_secs: 30
+tensorboard_log_images: true
+tensorboard_image_interval: 5000
+tensorboard_max_images: 4
+save_iter: 1000
+save_epoch: 0
+checkpoints_total_limit: 1
+save_best_model: false
+local_files_only: true
+train_repa_projector: false
+dual_learning_rate_scale: 1.0
+main_phase_source_step: 120000
+main_teacher_weights: ema

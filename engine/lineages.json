@@ -1,0 +1,81 @@
+{
+  "qxs": {
+    "exclude": [
+      "configs/sar2opt_cdiff_one_step_phase_c_batch4_acc2.yaml",
+      "configs/sar2opt_cdiff_phase_c_batch4_acc2.yaml",
+      "reflow_main150k_cdiff_one_step_phase_c_train.py",
+      "reflow_main150k_cdiff_phase_c_state.py",
+      "reflow_main150k_cdiff_phase_c_train.py",
+      "reflow_qxs_main150k_launch.py",
+      "spaceset_core/models/pit_checkpoint.py"
+    ],
+    "overrides": {
+      "reflow_dino_gan_pixrestore.py": "variants/qxs/models/discriminators/reflow_dino_gan_pixrestore.py",
+      "reflow_final_train.py": "variants/qxs/training/curriculum/reflow_final_train.py",
+      "reflow_main150k_launch.py": "variants/qxs/launchers/curriculum/reflow_main150k_launch.py",
+      "spaceset_core/training/checkpoints.py": "variants/qxs/spaceset_core/training/checkpoints.py"
+    }
+  },
+  "sar2opt_adaptation": {
+    "exclude": [
+      "configs/sar2opt_pit_dinosat_main150k.yaml",
+      "configs/sar2opt_pit_dinosat_main150k_phase_c.yaml",
+      "reflow_main150k_joint_eo.py",
+      "reflow_main150k_launch.py",
+      "reflow_qxs_main150k_launch.py",
+      "reflow_qxs_ufm_1step_state.py",
+      "reflow_qxs_ufm_1step_train.py",
+      "reflow_qxs_ufm_2step_model.py",
+      "reflow_qxs_ufm_2step_state.py",
+      "reflow_qxs_ufm_2step_train.py",
+      "train.py"
+    ],
+    "overrides": {
+      "ReFlowSET/src/reflowset/transformer_reflowset.py": "variants/sar2opt_adaptation/ReFlowSET/src/reflowset/transformer_reflowset.py",
+      "reflow_dual_stream_pixel_model.py": "variants/sar2opt_adaptation/models/base/reflow_dual_stream_pixel_model.py",
+      "reflow_main150k_ab_contract.py": "variants/sar2opt_adaptation/training/contracts/reflow_main150k_ab_contract.py",
+      "reflow_main150k_ab_main.py": "variants/sar2opt_adaptation/launchers/curriculum/reflow_main150k_ab_main.py",
+      "reflow_main150k_ab_train.py": "variants/sar2opt_adaptation/training/curriculum/reflow_main150k_ab_train.py",
+      "reflow_main150k_batch.py": "variants/sar2opt_adaptation/data/reflow_main150k_batch.py",
+      "reflow_main150k_phase_c_train.py": "variants/sar2opt_adaptation/training/curriculum/reflow_main150k_phase_c_train.py",
+      "reflow_main150k_sare_state.py": "variants/sar2opt_adaptation/checkpoints/reflow_main150k_sare_state.py",
+      "reflow_pit_cdiff.py": "variants/sar2opt_adaptation/objectives/reflow_pit_cdiff.py",
+      "reflow_pit_cdiff_stats.py": "variants/sar2opt_adaptation/evaluation/reflow_pit_cdiff_stats.py",
+      "reflow_pit_frozen_dual_cfgdistill90k_train.py": "variants/sar2opt_adaptation/training/distillation/reflow_pit_frozen_dual_cfgdistill90k_train.py",
+      "reflow_pit_frozen_dual_model.py": "variants/sar2opt_adaptation/models/distillation/reflow_pit_frozen_dual_model.py",
+      "reflow_pit_frozen_dual_unroll_cfg_last_model.py": "variants/sar2opt_adaptation/models/distillation/reflow_pit_frozen_dual_unroll_cfg_last_model.py",
+      "reflow_pit_frozen_dual_unroll_model.py": "variants/sar2opt_adaptation/models/distillation/reflow_pit_frozen_dual_unroll_model.py",
+      "reflow_pit_model.py": "variants/sar2opt_adaptation/models/distillation/reflow_pit_model.py",
+      "reflow_pixel_train.py": "variants/sar2opt_adaptation/training/base/reflow_pixel_train.py",
+      "reflow_sar_distill_model.py": "variants/sar2opt_adaptation/models/distillation/reflow_sar_distill_model.py",
+      "reflow_sare.py": "variants/sar2opt_adaptation/data/reflow_sare.py",
+      "reflow_sare_gamma.py": "variants/sar2opt_adaptation/data/reflow_sare_gamma.py",
+      "spaceset_core/config/validation.py": "variants/sar2opt_adaptation/spaceset_core/config/validation.py"
+    }
+  },
+  "sar2opt_ept": {
+    "exclude": [
+      "configs/sar2opt_cdiff_one_step_phase_c_batch4_acc2.yaml",
+      "configs/sar2opt_cdiff_phase_c_batch4_acc2.yaml",
+      "configs/sar2opt_pit_dinosat_main150k.yaml",
+      "reflow_main150k_cdiff_one_step_phase_c_train.py",
+      "reflow_main150k_cdiff_phase_c_state.py",
+      "reflow_main150k_cdiff_phase_c_train.py",
+      "reflow_qxs_ufm_1step_state.py",
+      "reflow_qxs_ufm_1step_train.py",
+      "spaceset_core/models/pit_checkpoint.py",
+      "train.py"
+    ],
+    "overrides": {
+      "reflow_main150k_ab_contract.py": "variants/sar2opt_ept/training/contracts/reflow_main150k_ab_contract.py",
+      "reflow_main150k_ab_main.py": "variants/sar2opt_ept/launchers/curriculum/reflow_main150k_ab_main.py",
+      "reflow_main150k_ab_train.py": "variants/sar2opt_ept/training/curriculum/reflow_main150k_ab_train.py",
+      "reflow_pit_cdiff.py": "variants/sar2opt_ept/objectives/reflow_pit_cdiff.py",
+      "reflow_pit_frozen_dual_unroll_cfg_last_eval.py": "variants/sar2opt_ept/evaluation/reflow_pit_frozen_dual_unroll_cfg_last_eval.py",
+      "reflow_pit_model.py": "variants/sar2opt_ept/models/distillation/reflow_pit_model.py",
+      "reflow_pixel_train.py": "variants/sar2opt_ept/training/base/reflow_pixel_train.py",
+      "reflow_qxs_ufm_2step_train.py": "variants/sar2opt_ept/training/qxs/reflow_qxs_ufm_2step_train.py",
+      "reflow_sar_pixel_skip.py": "variants/sar2opt_ept/models/heads/reflow_sar_pixel_skip.py"
+    }
+  }
+}

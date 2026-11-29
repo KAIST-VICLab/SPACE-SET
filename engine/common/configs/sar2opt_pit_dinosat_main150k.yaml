@@ -1,0 +1,28 @@
+# Main experiment launcher manifest; referenced training configs are phase-specific.
+version: 2
+profile: pit_dinov3_sat_60k_60k_30k_uncond_gan_constlr_v3
+work_dir: __SPACESET_OUTPUT__/sar2opt_pit_dinosat_main150k_ab8_c4_constlr5e5_ema999_dwd01
+ab_config: sar2opt_pit_dinosat_main150k_ab.yaml
+phase_c_config: sar2opt_pit_dinosat_main150k_phase_c.yaml
+dino_model_id: facebook/dinov3-vitl16-pretrain-sat493m
+dino_revision: f692fa42da72c6797b67cd73494a168d1120d3ee
+dino_local_snapshot: __SPACESET_DINO_SAT__
+phase_limits:
+  eo:
+  - 0
+  - 60000
+  sar:
+  - 60000
+  - 120000
+  full:
+  - 120000
+  - 150000
+num_processes: 2
+phase_batch_sizes:
+  eo: 8
+  sar: 8
+  full: 4
+phase_accumulation_steps:
+  eo: 1
+  sar: 1
+  full: 2

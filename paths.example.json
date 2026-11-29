@@ -1,0 +1,6 @@
+{
+  "DATA": "./data",
+  "RUNS": "./runs",
+  "HF_HOME": "~/.cache/huggingface",
+  "TORCH_HOME": "~/.cache/torch"
+}

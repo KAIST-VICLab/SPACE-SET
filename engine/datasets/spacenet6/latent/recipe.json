@@ -1,0 +1,75 @@
+{
+  "name": "spacenet6_geoset256",
+  "data": {
+    "path_rule": "geoset_spacenet6",
+    "resolution": 256,
+    "num_workers": 4,
+    "pin_memory": true
+  },
+  "model": {
+    "in_channels": 128,
+    "out_channels": 128,
+    "hidden_size": 1024,
+    "depth": 24,
+    "num_heads": 16,
+    "mlp_ratio": 4.0,
+    "axes_dim": [
+      32,
+      32
+    ],
+    "theta": 10000,
+    "double_blocks": 8,
+    "double_merge": "token",
+    "sample_size": 256,
+    "ae": "hub/models--JeonghyeokDo--ReFlowSET/snapshots/d38604f02a11747ce51bd97c0f9dd842e7c86d14/sar2opt/vae"
+  },
+  "bridge": {
+    "source": "noise",
+    "sigma_b": 0.0,
+    "t_end": 1.0,
+    "time_scheme": "uniform",
+    "cond_drop_p": 0.1
+  },
+  "loss": {
+    "flow": "mse",
+    "lambda_repa": 0.5,
+    "repa_gate": "linear",
+    "repa_block": 8,
+    "repa_dim": 1024
+  },
+  "repa_teacher": {
+    "variant": "lvd",
+    "repo": null,
+    "weights": null,
+    "hf_snapshot": "hub/models--facebook--dinov3-vitl16-pretrain-lvd1689m/snapshots/ea8dc2863c51be0a264bab82070e3e8836b02d51"
+  },
+  "aug": {
+    "hflip": true,
+    "vflip": true,
+    "rot90": true
+  },
+  "train": {
+    "steps": 40000,
+    "global_batch_size": 64,
+    "micro_batch_size": 32,
+    "lr": 0.0005,
+    "lr_schedule": "cosine",
+    "min_lr": 1e-06,
+    "warmup_steps": 1000,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "ema_decay": 0.9999,
+    "mixed_precision": "bf16",
+    "seed": 2024,
+    "log_every": 50,
+    "ckpt_every": 1000,
+    "milestone_every": 10000,
+    "gradient_checkpointing": false,
+    "pad_training_epoch": true
+  }
+}

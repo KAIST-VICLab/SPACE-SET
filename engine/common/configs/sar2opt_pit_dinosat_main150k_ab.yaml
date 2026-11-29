@@ -1,0 +1,171 @@
+# Phase A EO0-60k and Phase B SAR60-120k, three20k stages each.
+# DINOv3-SAT REPA/perceptual/GAN. SAR KD uses frozen Phase A stage-III EMA.
+# Stages I/II: no EMA tracking, raw evaluation. At each stage-III GAN start,
+# initialize EMA0.999 from that phase's current raw model (EO40k / SAR100k).
+# Constant G/D LR5e-5 in every stage; D weight decay0.01.
+# GAN discriminator is unconditional: EO only, no SAR features or SAR head.
+seed: 2025
+phase: train
+gpu: 0
+final_phase: eo
+final_num_processes: 2
+final_source_checkpoint: null
+work_dir: __SPACESET_OUTPUT__/sar2opt_pit_dinosat_main150k_ab8_c4_constlr5e5_ema999_dwd01/eo
+train_feeder: feeders.feeder.SAROptFeeder
+train_feeder_args:
+  dataroot: __SPACESET_DATA__/SAR2OPT/
+  listroot: __SPACESET_REFLOWSET__/splits/sar2opt/train_eo_list.txt
+  load_size: 600
+  crop_size: 512
+  center_crop: false
+  hflip: true
+  vflip: true
+  rot: true
+  seeded_augmentation: true
+test_feeder: feeders.feeder.SAROptFeeder
+test_feeder_args:
+  dataroot: __SPACESET_DATA__/SAR2OPT/
+  listroot: __SPACESET_REFLOWSET__/splits/sar2opt/test_eo_list.txt
+  load_size: 600
+  crop_size: 512
+num_worker: 4
+batch_size: 8
+test_batch_size: 1
+gradient_accumulation_steps: 1
+reflow_model_name_or_path: JeonghyeokDo/ReFlowSET
+reflow_subfolder: sar2opt/transformer
+reflow_revision: d38604f02a11747ce51bd97c0f9dd842e7c86d14
+local_files_only: true
+patch_size: 16
+opt_patch_embed_type: conv_patch_bottleneck
+opt_patch_embed_bottleneck_dim: 256
+opt_token_dim: 1024
+freeze_backbone: false
+gradient_checkpointing: false
+prediction_type: x0
+gamma: 1.0
+flow_timestep_sampling: logit_normal
+logit_normal_mean: -0.8
+logit_normal_std: 0.8
+flow_timestep_eps: 0.05
+flow_time_convention: unscaled
+force_zero_t_ratio: 0.0
+condition_drop_prob: 0.1
+repa_loss_weight: 0.5
+repa_block: 8
+repa_dim: 1024
+repa_model_name_or_path: __SPACESET_DINO_SAT__
+repa_revision: null
+repa_input_size: 512
+repa_microbatch_size: 1
+repa_timestep_weighting: none
+repa_teacher_dtype: bf16
+repa_trust_remote_code: false
+learning_rate: 5.0e-05
+backbone_lr_scale: 1.0
+weight_decay: 0.01
+lr_scheduler: constant
+num_iter: 150000
+lr_scheduler_num_steps: 150000
+lr_scheduler_start_step: 0
+num_warmup: 0
+# The native checkpoint clock is retained with multiplier fixed at1: no decay.
+cosine_min_ratio: 1.0
+max_grad_norm: 1.0
+mixed_precision: bf16
+use_ema: true
+eval_weights: auto
+init_weights: raw
+resume_from_checkpoint: null
+num_inference_steps: 4
+inference_sampler: euler
+guidance_scale: 2.5
+guidance_interval_min: 0.1
+guidance_interval_max: 0.7
+sway_sampling_coef: 0.0
+val_len: 1000000000
+full_val_metrics: true
+val_dists: true
+eval_epoch: 10
+log_iter: 10
+tensorboard: true
+tensorboard_flush_secs: 30
+tensorboard_log_images: true
+tensorboard_image_interval: 5000
+tensorboard_max_images: 4
+save_iter: 1000
+save_epoch: 0
+checkpoints_total_limit: 1
+checkpoints_limit_include_latest: true
+save_best_model: false
+checkpoint_milestone_steps:
+- 10000
+- 20000
+- 30000
+- 40000
+- 50000
+- 60000
+- 70000
+- 80000
+- 90000
+- 100000
+- 110000
+- 120000
+- 130000
+- 140000
+- 150000
+pixelgen_lpips_weight: 0.1
+pixelgen_dino_weight: 0.01
+pixelgen_t_min: 0.3
+pixelgen_start_step: 20000
+pixelgen_warmup_steps: 500
+pixelgen_time_gamma: 1.0
+pixelgen_dino_model_name_or_path: __SPACESET_DINO_SAT__
+pixelgen_dino_revision: null
+pixelgen_microbatch_size: 1
+pixelgen_feature_checkpointing: true
+dino_layers:
+- 2
+- 5
+- 9
+- 13
+- 17
+- 21
+dino_feature_dim: 1024
+dino_hidden_dim: 512
+patchgan_discriminator_type: dino_multilayer
+patchgan_loss_weight: 0.05
+patchgan_start_step: 40000
+patchgan_clean_t_min: 0.3
+patchgan_warmup_steps: 1000
+patchgan_learning_rate: 5.0e-05
+patchgan_backbone_lr_scale: 0.0
+patchgan_freeze_backbone: true
+patchgan_weight_decay: 0.01
+patchgan_max_grad_norm: 1.0
+patchgan_microbatch_size: 1
+repa_time_gamma: 0.0
+perceptual_time_eps: 0.05
+dists_loss_weight: 0.0
+sar_vae_model_name_or_path: JeonghyeokDo/ReFlowSET
+sar_vae_subfolder: sar2opt/vae
+sar_vae_revision: d38604f02a11747ce51bd97c0f9dd842e7c86d14
+sar_vae_dtype: fp32
+sar_vae_input_size: 512
+sar_vae_microbatch_size: 1
+freeze_sar_branch: true
+sar_branch_lr_scale: 1.0
+pixel_detailer: false
+pit_pixel_hidden_size: 16
+pit_depth: 4
+pit_num_heads: 16
+pit_attn_hidden_size: 1024
+pit_post_modulation: true
+pit_use_pixel_abs_pos: true
+pit_gradient_checkpointing: true
+ema_decay: 0.999
+main_kd_teacher_checkpoint: null
+main_kd_teacher_weights: ema
+main_kd_weight: 1.0
+main_kd_warmup_steps: 1000
+main_kd_microbatch_size: 1
