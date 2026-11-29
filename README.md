@@ -1,185 +1,246 @@
-# SPACE-SET
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo_dark.svg">
+    <img src="assets/logo.svg" alt="SPACE-SET" width="440">
+  </picture>
+</p>
 
-**Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation**
+<div align="center">
+<h2>SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation</h2>
+<div>
+    Hyunseo Lee&nbsp;&nbsp;&nbsp;&nbsp;
+    Jeonghyeok Do<sup>†</sup>&nbsp;&nbsp;&nbsp;&nbsp;
+    Munchurl Kim<sup>†</sup>
+</div>
+<div>
+    Korea Advanced Institute of Science and Technology (KAIST), South Korea
+</div>
+<div>
+    <sup>†</sup>Corresponding authors
+</div>
+<div>
+    <h4 align="center">
+        <a href="https://eunoiahyunseo.github.io/SPACE-SET_site/" target="_blank"><img alt="Project Page" src="https://img.shields.io/badge/%F0%9F%8F%A0-Project%20Page-blue"></a>
+        <a href="" target="_blank"><img src="https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg" alt="arXiv"></a>
+        <a href="" target="_blank"><img alt="Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SPACE--SET-yellow"></a>
+        <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/eunoiahyunseo/SPACE-SET">
+    </h4>
+</div>
+</div>
 
-Train SPACE-SET on paired synthetic aperture radar (SAR) and optical (EO) images. You can run any one of the four datasets independently. You supply the imagery and download the upstream model weights. The training stages produce their own SPACE-SET checkpoints.
+---
 
-| Dataset | CLI name | Train / test pairs | What the full run trains |
-|---|---|---:|---|
-| QXS-SAROPT | `qxs` | 16,001 / 3,999 | EPT → SPA → both one- and two-step LFA |
-| SAR2Opt | `sar2opt` | 1,450 / 627 | EPT → SPA → both one- and two-step LFA |
-| SAR-EO | `sar2eo` | 68,151 / 21,260 | ReFlowSET → EPT → SPA → two-step LFA |
-| SpaceNet6 (GeoSET 256 px) | `spacenet6` | 2,558 / 495 | ReFlowSET → EPT → SPA → two-step LFA, then GeoSET evaluation |
+<div align="center">
+    <h4>
+        This repository is the official implementation of "SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation".
+    </h4>
+</div>
 
-## 1. Install and preview a run
+## 📧 News
+- **Nov 2026:** Training code is released for QXS-SAROPT, SAR2Opt, SAR-EO and SpaceNet6. Results and checkpoints currently cover QXS-SAROPT and SAR2Opt; checkpoints trained on SAR-EO and SpaceNet6 will be released on Hugging Face.
+- **Nov 2026:** This repository is created.
 
-Use Linux, Git, Conda and a CUDA-capable NVIDIA driver. Each training run uses two GPUs. The reference machines use two 48 GB RTX A6000 cards. The environment file selects Python 3.11 and installs PyTorch 2.7.1 with CUDA 11.8 and torchvision 0.22.1.
+## 📖 Abstract
+Latent generative models have shown promise in SAR-to-Electro-Optical Translation (SET), but their reliance on variational autoencoders (VAEs) can limit fine-grained fidelity and low-step inference efficiency. Recent advances in pixel-space diffusion, particularly direct clean-image prediction from noisy pixels, have renewed interest in VAE-free generation and motivated adapting pretrained latent generators. We introduce **SPACE-SET** (**S**taged **P**ixel-Space **A**daptation of **C**onditioning and **E**O Generation for **S**AR-to-**E**O **T**ranslation), a staged framework that converts a pretrained latent generator into a VAE-free pixel-space model. To avoid disrupting pretrained representations through simultaneous modality conversion, EO Pixel Transfer (EPT) first adapts the EO generation pathway to pixel space while preserving the pretrained SAR conditioning pathway. SAR Pixel Adaptation (SPA) then converts the SAR conditioning pathway and jointly adapts the generator using pixel-wise uncertainty flow matching (PUFM) and Context-Preserving Distillation (CPD) from the EPT teacher. Both phases share a three-stage curriculum progressing from flow learning and representation alignment to perceptual and adversarial supervision. Low-Step Flow Adaptation (LFA) then separately fine-tunes one- and two-step generators from the SPA model under teacher guidance. Extensive experiments show that our two-step generator leads on four of five quality metrics on QXS-SAROPT, while our one-step generator maintains competitive translation quality with 76.07× faster inference than a state-of-the-art SET baseline.
+
+## 📊 Results
+
+### Qualitative Comparison
+<div align="center">
+    <img src="assets/qualitative.jpg" alt="Qualitative comparison on SAR2Opt and QXS-SAROPT" width="100%">
+</div>
+<p align="center"><em><b>Qualitative comparison on SAR2Opt (top) and QXS-SAROPT (bottom).</b> SAR2Opt shows zoomed-in comparisons, while QXS-SAROPT shows full-image results. SPACE-SET uses two-step inference.</em></p>
+
+### Quantitative Comparison
+On QXS-SAROPT, the two-step model leads on four of five quality metrics with 2 network evaluations instead of ReFlowSET's 100. On SAR2Opt, both low-step models improve on ReFlowSET in every metric except FID. The one-step model runs 76.07× faster than ReFlowSET, measured on SAR2Opt at 512 × 512.
+
+**Bold** and <ins>underlined</ins> values indicate the best and second-best results.
+
+<p align="center"><em><b>Table 1: SAR-to-EO translation quality and inference efficiency on QXS-SAROPT and SAR2Opt.</b> Inference efficiency is measured on SAR2Opt, with speedup relative to ReFlowSET, while GAN-based methods are reported for completeness but excluded from efficiency comparisons. † denotes intermediate conversion checkpoints preceding the final LFA models.</em></p>
+<div align="center">
+    <img src="assets/table1.png" alt="Table 1: SAR-to-EO translation quality and inference efficiency on QXS-SAROPT and SAR2Opt" width="100%">
+</div>
+<br>
+
+**Please visit our [project page](https://eunoiahyunseo.github.io/SPACE-SET_site/) for the interactive comparison and more results.**
+
+## 🖼️ Method Overview
+
+<div align="center">
+    <img src="assets/framework.png" alt="Overview of the SPACE-SET framework" width="100%">
+</div>
+<p align="center"><em><b>Sequential conversion and low-step adaptation in SPACE-SET.</b> A shared three-stage curriculum supports EPT, which converts EO generation while retaining latent SAR conditioning, and SPA, which converts SAR conditioning through joint adaptation, PUFM, and Context-Preserving Distillation. LFA independently adapts one- and two-step generators with teacher guidance, using a connected Euler trajectory for two-step training.</em></p>
+
+- **EO Pixel Transfer (EPT):** starting from pretrained ReFlowSET, the EO VAE encoder and decoder are replaced by a lightweight pixel adapter (EO-LPA) and a PiT pixel decoder, while the latent SAR conditioning pathway stays frozen.
+- **SAR Pixel Adaptation (SPA):** the SAR VAE encoder is replaced by a SAR-LPA and the whole generator is adapted jointly with PUFM and CPD from the EPT teacher, leaving no VAE at inference.
+- **Low-Step Flow Adaptation (LFA):** one- and two-step generators are fine-tuned separately from the SPA model, guided by the frozen four-step SPA teacher.
+
+## 🚀 Code Release
+- ✅ Training code for QXS-SAROPT and SAR2Opt (EPT, SPA, one- and two-step LFA)
+- ✅ Training code for SAR-EO and SpaceNet6
+- ✅ Checkpoints for QXS-SAROPT and SAR2Opt
+- ⬜ Checkpoints for SAR-EO and SpaceNet6
+
+## 🤗 Model Weights
+
+SPACE-SET checkpoints are distributed through the Hugging Face Hub. The link will be added to the badge at the top of
+this page.
+
+| Dataset | Checkpoints |
+|---|---|
+| QXS-SAROPT | ✅ Released |
+| SAR2Opt | ✅ Released |
+| SAR-EO | 🔜 Coming soon |
+| SpaceNet6 | 🔜 Coming soon |
+
+Training does not use these checkpoints: every run starts from the upstream pretrained models listed under Training.
+
+## ⚙️ Installation
 
 ```bash
 git clone https://github.com/eunoiahyunseo/SPACE-SET.git
 cd SPACE-SET
 conda env create -f environment.yml
 conda activate spaceset
-python -m pip check
-python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.device_count())"
-python train.py list
-python train.py plan --dataset qxs --stage lfa2
 ```
 
-Run the remaining commands from this directory in Bash. `plan` works before downloading images or weights. For the QXS example it should show the EPT 60,000, SPA 120,000 and LFA 130,000 milestones.
+The environment uses Python 3.11 and PyTorch 2.7.1 with CUDA 11.8 on Linux. All commands are run from the repository
+root; `python train.py list` prints the available datasets and stages.
 
-Choose storage with room for the images and multiple training checkpoints. A single QXS EPT checkpoint takes about 8.5 GiB and a SPA or LFA checkpoint about 9.4 GiB. These examples use the following locations. Change the two paths here if your data and outputs live on another disk.
+## 🗂️ Data Preparation
+
+The main experiments use QXS-SAROPT and SAR2Opt; the repository also includes training for SAR-EO and SpaceNet6.
+**[DATA.md](DATA.md)** gives the download link, directory layout and preparation commands of each dataset. In short:
 
 ```bash
-export SPACESET_DATA="$PWD/data"
-export SPACESET_RUNS="$PWD/runs"
+export SPACESET_DATA="$PWD/data"     # one folder per dataset (QXSLAB_SAROPT/, SAR2OPT/, ...), laid out as in DATA.md
+export SPACESET_RUNS="$PWD/runs"     # checkpoints and logs
 mkdir -p "$SPACESET_DATA" "$SPACESET_RUNS"
 ```
 
-## 2. Prepare the dataset you want to train
+## 🏋️ Training
 
-### QXS-SAROPT and SAR2Opt
+Each run uses two GPUs; the paper's models were trained on two 48 GB RTX A6000 cards.
 
-For QXS-SAROPT, request the dataset from the authors and extract its two image folders under `QXSLAB_SAROPT`. For SAR2Opt, download the dataset archive from the authors' Google Drive or Baidu link and place its four folders under `SAR2OPT`. Keep the original filenames and image dimensions. The corresponding split lists are bundled in this repository. [QXS-SAROPT download page](https://github.com/yaoxu008/QXS-SAROPT) · [SAR2Opt download page](https://github.com/MarsZhaoYT/SAR2Opt-Heterogeneous-Dataset) · [Bundled split lists](engine/ReFlowSET/splits)
-
-```text
-$SPACESET_DATA/
-  QXSLAB_SAROPT/
-    opt_256_oc_0.2/1.png
-    sar_256_oc_0.2/1.png
-  SAR2OPT/
-    trainA/       # SAR training JPEGs
-    trainB/       # matching EO training JPEGs
-    testA/        # SAR test JPEGs
-    testB/        # matching EO test JPEGs
-```
-
-### SAR-EO
-
-Download the seven E3Diff volumes, `SAR-EO.part1.rar` through `SAR-EO.part7.rar`, into the same folder. Install `unrar` or a 7-Zip build that can extract RAR5. Replace the example archive path below with the first volume on your machine. [E3Diff dataset release](https://github.com/DeepSARRS/E3Diff) · [GeoSET split protocol](https://github.com/KAIST-VICLab/GeoSET/blob/59c965b0bbcdad00ec46cdf871fe998d6c4b30ec/docs/DATASETS.md#sar2eo)
-
-```bash
-python engine/datasets/sareo/prepare_sar2eo.py \
-  --data-root "$SPACESET_DATA/sar2eo" --fetch-splits \
-  --archive /path/to/downloads/SAR-EO.part1.rar
-```
-
-If you already extracted the images, put `SAR-EO/` inside `$SPACESET_DATA/sar2eo/` and run the same command without `--archive` or its argument. The helper verifies the image contents and writes the split files under `splits/`. The folder named `validation` supplies the 21,260 test pairs. GeoSET also defines a 4,000-pair benchmark subset.
-
-```text
-$SPACESET_DATA/sar2eo/
-  SAR-EO/EO/{train,validation}/Gotcha….png
-  SAR-EO/SAR/{train,validation}/Gotcha….png
-  splits/{train.txt,test.txt,test_first4000.txt,monitor_train256.txt}
-```
-
-### SpaceNet6
-
-The full run uses the official GeoSET 256 × 256 PNG chips and evaluates all four trained checkpoints. Prepare its Python dependencies, dataset and scorer before launching the run. The following commands create a virtual environment that shares the SPACE-SET installation. Keep it activated for this dataset's `check`, `train` and `eval` commands. [GeoSET SpaceNet6 protocol](https://github.com/KAIST-VICLab/GeoSET/blob/59c965b0bbcdad00ec46cdf871fe998d6c4b30ec/docs/DATASETS.md#spacenet6)
-
-```bash
-# Start in the activated spaceset Conda environment.
-python -m venv --system-site-packages .venv-geoset
-source .venv-geoset/bin/activate
-python -m pip install -c requirements.txt -r requirements-paper-metrics.txt rasterio
-python -c "import rasterio, pyiqa, lpips, pytorch_fid, torchmetrics"
-```
-
-Check out the exact GeoSET release used for the split, chip builder and scoring code. Set up the scorer's DINOv3 source alongside it.
-
-```bash
-GEODATA="$SPACESET_DATA/GeoSET"
-export GEOSET_REPO="$GEODATA/source-59c965b0bbcdad00ec46cdf871fe998d6c4b30ec"
-export GEOSET_DINO_REPO="$GEODATA/dinov3-6876159a"
-export GEOSET_DINO_WEIGHTS="$GEODATA/dinov3_vitl16_pretrain_sat493m-eadcf0ff.pth"
-mkdir -p "$GEODATA/spacenet6"
-git clone https://github.com/KAIST-VICLab/GeoSET.git "$GEOSET_REPO"
-git -C "$GEOSET_REPO" checkout 59c965b0bbcdad00ec46cdf871fe998d6c4b30ec
-git clone https://github.com/facebookresearch/dinov3.git "$GEOSET_DINO_REPO"
-git -C "$GEOSET_DINO_REPO" checkout 6876159a11b4df116f30f667f8c9888617df0751
-```
-
-Request Meta's original PyTorch checkpoint for **ViT-L/16 trained on SAT-493M** and save the downloaded `dinov3_vitl16_pretrain_sat493m-eadcf0ff.pth` at `$GEOSET_DINO_WEIGHTS`. The scorer checks that file's SHA-256. The training teachers in the next section use Hugging Face snapshots. [Meta weight access form](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads) · [DINOv3 pretrained weights](https://github.com/facebookresearch/dinov3#pretrained-models)
-
-To build the chips, download the public Rotterdam training archive with the AWS CLI. Allow about 42 GB for the compressed archive plus space for extracted GeoTIFFs. If you already have chips produced from this GeoSET release, put `chips/{trainA,trainB,testA,testB}` under `$GEODATA/spacenet6/` and skip this block. [SpaceNet 6 imagery](https://spacenet.ai/sn6-challenge/) · [GeoSET chip builder](https://github.com/KAIST-VICLab/GeoSET/blob/59c965b0bbcdad00ec46cdf871fe998d6c4b30ec/scripts/datasets/build_spacenet6.py)
-
-```bash
-archive=SN6_buildings_AOI_11_Rotterdam_train.tar.gz
-aws s3 cp --no-sign-request \
-  "s3://spacenet-dataset/spacenet/SN6_buildings/tarballs/$archive" "$GEODATA/$archive"
-tar -xzf "$GEODATA/$archive" -C "$GEODATA/spacenet6" \
-  ./train/AOI_11_Rotterdam/PS-RGB ./train/AOI_11_Rotterdam/SAR-Intensity
-python "$GEOSET_REPO/scripts/datasets/build_spacenet6.py" --data-root "$GEODATA" --verify-stretch
-```
-
-The builder writes 2,558 training pairs and 495 test pairs under `$GEODATA/spacenet6/chips/`. The official train and test manifests stay under `$GEOSET_REPO/splits/spacenet6/`.
-
-## 3. Download training weights
-
-Request access to DINOv3 ViT-L/16 SAT for every dataset, and to the LVD teacher for SAR-EO or SpaceNet6. Log in using a Hugging Face account with access. QXS and SAR2Opt use the released ReFlowSET transformer for the respective dataset. SAR-EO and SpaceNet6 start the latent transformer from scratch and keep the pretrained VAE frozen. [DINOv3 SAT access](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m) · [DINOv3 LVD access](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) · [ReFlowSET weights](https://huggingface.co/JeonghyeokDo/ReFlowSET)
+**Pretrained inputs.** Training starts from upstream models that are not redistributed here: the
+[ReFlowSET](https://huggingface.co/JeonghyeokDo/ReFlowSET) weights, the gated
+[DINOv3 ViT-L/16 SAT-493M](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m) encoder and, for SAR-EO and
+SpaceNet6, the gated [DINOv3 ViT-L/16 LVD-1689M](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)
+encoder. Request access to the DINOv3 models you need, log in with that Hugging Face account, and download the pinned
+files for your dataset:
 
 ```bash
 hf auth login
-# Set this to qxs, sar2opt, sar2eo or spacenet6 for your run.
-DATASET=qxs
-python scripts/prepare_weights.py --dataset "$DATASET"
+python scripts/prepare_weights.py --dataset qxs      # or sar2opt, sar2eo, spacenet6, all
 ```
 
-Use `--dataset all` to prepare the shared weights for all four recipes. The default Hugging Face and Torch caches are `~/.cache/huggingface` and `~/.cache/torch`. To use custom caches, set `SPACESET_HF_HOME` and `SPACESET_TORCH_HOME` before setup. Set `HF_HOME` and `TORCH_HOME` to those same paths before running `hf auth login` so the upstream tools use the same credential and cache locations.
+The files are cached under `~/.cache/huggingface` and `~/.cache/torch`. To use other locations, set both
+`SPACESET_HF_HOME` and `HF_HOME` to your Hugging Face cache and both `SPACESET_TORCH_HOME` and `TORCH_HOME` to your
+Torch cache, in every shell that downloads, trains or evaluates.
 
-## 4. Check inputs, then train
-
-With `DATASET` set to your chosen dataset, inspect the plan and run the input checks. These steps can run on CPU. A fresh run can report pending checkpoints that the earlier stages will produce. Start training only after resolving missing data, model or scorer input errors.
-
-```bash
-python train.py plan --dataset "$DATASET"
-python train.py check --dataset "$DATASET"
-python train.py train --dataset "$DATASET" --gpus 0,1
-```
-
-The last command starts the entire curriculum for one dataset. Use the two GPU indices assigned to your job. You can omit `--gpus` if your scheduler sets `CUDA_VISIBLE_DEVICES` to the two numeric indices. With the layout above you can start each full run directly.
+**QXS-SAROPT and SAR2Opt.** `plan` needs no data or weights and prints the phases to run, `check` validates the data,
+weights and inputs on CPU, and `train` runs all phases of one dataset:
 
 ```bash
-# Pick one command per job.
+python train.py plan  --dataset qxs
+python train.py check --dataset qxs
 python train.py train --dataset qxs --gpus 0,1
 python train.py train --dataset sar2opt --gpus 0,1
+```
+
+`--gpus` takes two GPU indices and defaults to `CUDA_VISIBLE_DEVICES`, or to `0,1` when that is unset; `--data` and
+`--runs` override `$SPACESET_DATA` and `$SPACESET_RUNS` for a single command.
+
+| Phase | `--stage` | Updates | Result |
+|---|---|---|---|
+| EO Pixel Transfer (EPT) | `ept` | 0 → 60k | hybrid generator: pixel-space EO pathway, latent SAR conditioning |
+| SAR Pixel Adaptation (SPA) | `spa` | 60k → 120k | VAE-free pixel-space generator |
+| Low-Step Flow Adaptation (LFA) | `lfa1`, `lfa2` | 120k → 130k | one-step and two-step generators, each trained from the SPA checkpoint |
+
+`--stage` runs one phase together with the phases it depends on; for example, `--stage lfa2` trains EPT, SPA and the
+two-step LFA. Inside EPT and SPA, the curriculum Stages I to III of the paper take 20k updates each. Each optimizer
+update uses 64 images on QXS-SAROPT and 16 on SAR2Opt. Every phase writes its final checkpoint to
+`$SPACESET_RUNS/<dataset>/<stage>/milestones/checkpoint-<step>/`, so the two-step models are
+`qxs/lfa2/milestones/checkpoint-130000/` and `sar2opt/lfa2/milestones/checkpoint-130000/`. A full training checkpoint
+takes up to 9.4 GiB and each phase keeps several (a milestone every 10,000 updates plus the latest and best states), so
+allow about 250 GiB under `$SPACESET_RUNS` for all phases of one dataset.
+
+Repeating a command verifies and reuses the completed phases, as long as the repository, data, cache and runs locations
+are unchanged. If training stops inside a phase, move that phase's directory aside and repeat the command: SPA and LFA
+restart from their parent checkpoint, EPT from the upstream weights. Progress is printed in the terminal and written as
+TensorBoard events (`tensorboard --logdir "$SPACESET_RUNS"`).
+
+**SAR-EO and SpaceNet6.** These datasets first train a ReFlowSET baseline from scratch for 40,000 updates
+(`--stage latent`), keeping the pretrained VAE frozen, and then run EPT, SPA and the two-step LFA to 130,000 updates
+with 64 images per optimizer update. Prepare the data as in [DATA.md](DATA.md), and run SpaceNet6 commands inside the
+`.venv-geoset` environment created there:
+
+```bash
 python train.py train --dataset sar2eo --gpus 0,1
 python train.py train --dataset spacenet6 --gpus 0,1
 ```
 
-**QXS-SAROPT and SAR2Opt.** EO Pixel Transfer (`ept`) trains to 60,000 updates. SAR Pixel Adaptation (`spa`) continues to 120,000. Both Low-Step Flow Adaptation branches (`lfa1`, `lfa2`) start from that same SPA checkpoint and finish at 130,000. To train only the two-step branch and its prerequisites, use `python train.py train --dataset qxs --stage lfa2 --gpus 0,1`. Replace `qxs` with `sar2opt` for SAR2Opt.
+Here `--stage` runs only the selected stage, which needs the completed checkpoint of its predecessor in the same run
+directory. A run that was interrupted or already holds output continues from its latest training state, with the same
+data and run directory, by adding `--run-dir "$SPACESET_RUNS/<dataset>" --resume`. The `latent` stage reports progress
+in the terminal only; TensorBoard events start with EPT. The two-step models are written to
+`sar2eo/two_step/checkpoint-130000/` and `spacenet6/space_set/full/milestones/checkpoint-130000/`.
 
-**SAR-EO and SpaceNet6.** A 40,000-update ReFlowSET baseline (`latent`) precedes EPT 0–60k, SPA 60–120k and LFA 2-step 120–130k. On two GPUs the first three stages use 32 images per GPU with one accumulation step. LFA uses 16 per GPU with two accumulation steps. Both settings give 64 images per optimizer update. Here `--stage` selects one stage and later stages require their predecessor's completed checkpoint in the same run directory.
+## 📏 Evaluation
 
-## Outputs, monitoring and restarts
+**QXS-SAROPT and SAR2Opt.** Evaluation is part of training; the repository has no separate inference script. Every
+phase is validated on the full test split (3,999 and 627 pairs): FID, DISTS, LPIPS, SSIM and PSNR are written to
+TensorBoard under `validation/` and to the `*_val_log.txt` file of the phase directory, and the generated images to
+`reflow_pixel_results/`. For the two-step LFA, `validation/` applies guidance at the last step (3 network evaluations)
+and `validation_cfg1/` holds the guidance-free setting of the paper (2 network evaluations).
 
-By default the experiment is written under `$SPACESET_RUNS/<dataset>/`. Pass `--runs /path/to/another/runs` to use a different parent for a new experiment. `--data` overrides the input location for an individual command. Pass the *parent* of `QXSLAB_SAROPT/` or `SAR2OPT/` for the first two datasets. For SAR-EO pass the directory containing `SAR-EO/` and `splits/`. For SpaceNet6 pass the directory containing `chips/`.
-
-| Dataset | Two-step checkpoint, relative to `$SPACESET_RUNS` |
-|---|---|
-| QXS-SAROPT | `qxs/lfa2/milestones/checkpoint-130000/` |
-| SAR2Opt | `sar2opt/lfa2/milestones/checkpoint-130000/` |
-| SAR-EO | `sar2eo/two_step/checkpoint-130000/` |
-| SpaceNet6 | `spacenet6/space_set/full/milestones/checkpoint-130000/` |
-
-Training progress appears in the launch terminal. To inspect a stage's TensorBoard events while it runs, open a second terminal with the training environment and the same `SPACESET_RUNS` setting. Run `tensorboard --logdir "$SPACESET_RUNS"` and open the local address it prints.
-
-For QXS or SAR2Opt, repeating the training command verifies and reuses completed milestones. If training stopped inside a stage, preserve its unfinished directory by moving it aside, then repeat the command to restart that stage from its parent checkpoint. Keep the same data and output paths across stages.
-
-For SAR-EO and SpaceNet6, resume an interrupted run from the latest native training state with the same inputs and run directory.
-
-```bash
-python train.py train --dataset sar2eo --run-dir "$SPACESET_RUNS/sar2eo" --resume --gpus 0,1
-python train.py train --dataset spacenet6 --run-dir "$SPACESET_RUNS/spacenet6" --resume --gpus 0,1
-```
-
-SpaceNet6's full run evaluates ReFlowSET, EPT, SPA and LFA on all 495 test pairs. Find FID, DISTS, KID, DINO, LPIPS, SSIM and PSNR in `spacenet6/evaluation/{reflowset,ept,spa,lfa}/metrics.json` under the runs root. To score an already trained SpaceNet6 experiment, run the following from the SpaceNet6 environment.
+**SpaceNet6.** Training follows the [GeoSET](https://github.com/KAIST-VICLab/GeoSET) protocol: a full run scores its
+ReFlowSET, EPT, SPA and LFA checkpoints on all 495 test pairs and writes FID, DISTS, KID, DINO, LPIPS, SSIM and PSNR to
+`spacenet6/evaluation/{reflowset,ept,spa,lfa}/metrics.json` under the runs root. To score an experiment that is already
+trained, run this inside the `.venv-geoset` environment from [DATA.md](DATA.md#spacenet6):
 
 ```bash
 python engine/datasets/spacenet6/run.py eval --stage all \
   --data "$SPACESET_DATA/GeoSET/spacenet6" --run-dir "$SPACESET_RUNS/spacenet6" --gpus 0,1
 ```
 
-## Attribution
+**SAR-EO.** Training monitors 256 training pairs; the test split is not scored.
 
-The repository includes the project license and notices for the training components. Consult the dataset and upstream weight providers' terms when obtaining those inputs. [Project license](LICENSE) · [ReFlowSET code license](engine/ReFlowSET/LICENSE) · [ReFlowSET weight terms](engine/ReFlowSET/LICENSE-WEIGHTS.md) · [ReFlowSET notices](engine/ReFlowSET/NOTICE) · [PixelDiT notice](engine/common/third_party/PixelDiT_NOTICE.md) · [PixelDiT license](engine/common/third_party/PixelDiT_LICENSE)
+## 📁 Repository Structure
+
+```text
+SPACE-SET/
+├── train.py                 entry point: list, plan, check, train
+├── spaceset/                command-line interface, stage order and checkpoint hand-off
+├── experiments/main.json    the eight main recipes: {qxs, sar2opt} × {EPT, SPA, LFA 1-step, LFA 2-step}
+├── engine/
+│   ├── common/              models, objectives, trainers, launchers, data feeders and configs
+│   ├── variants/            dataset-specific overrides of common/ (qxs, sar2opt_ept, sar2opt_adaptation)
+│   ├── datasets/            SAR-EO and SpaceNet6 pipelines, ReFlowSET latent trainer
+│   └── ReFlowSET/           ReFlowSET backbone, notices and the frozen split lists
+├── scripts/                 prepare_weights.py (upstream weights), check_stage.py (CPU input checks)
+├── tests/                   tests of the command-line interface, recipes and data feeders
+├── DATA.md                  datasets: download, directory layout, preparation
+├── paths.example.json       default data, run and cache locations (override with the SPACESET_* variables)
+└── environment.yml, requirements.txt, requirements-paper-metrics.txt
+```
+
+## 📑 Citation
+If you find SPACE-SET useful, please consider citing:
+```BibTeX
+@misc{lee2026spaceset,
+  title={SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation},
+  author={Lee, Hyunseo and Do, Jeonghyeok and Kim, Munchurl},
+  year={2026}
+}
+```
+
+## 📜 License
+
+The code is released under the [MIT License](LICENSE). Two parts carry their own terms: the bundled ReFlowSET sources
+are under the [Apache License 2.0](engine/ReFlowSET/LICENSE) ([notice](engine/ReFlowSET/NOTICE)), and the PiT decoder
+is adapted from PixelDiT under the [NVIDIA Source Code License (NSCLv1)](engine/common/third_party/PixelDiT_LICENSE)
+([notice](engine/common/third_party/PixelDiT_NOTICE.md)), which limits that code to non-commercial research or
+evaluation use. The upstream weights and the datasets are not redistributed here; each is subject to the terms of its
+provider, including [CC BY-NC 4.0](engine/ReFlowSET/LICENSE-WEIGHTS.md) for the ReFlowSET weights and the DINOv3
+License for DINOv3.
