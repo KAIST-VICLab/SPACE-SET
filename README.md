@@ -20,10 +20,11 @@
 </div>
 <div>
     <h4 align="center">
-        <a href="https://eunoiahyunseo.github.io/SPACE-SET_site/" target="_blank"><img alt="Project Page" src="https://img.shields.io/badge/%F0%9F%8F%A0-Project%20Page-blue"></a>
-        <a href="" target="_blank"><img src="https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg" alt="arXiv"></a>
-        <a href="" target="_blank"><img alt="Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SPACE--SET-yellow"></a>
-        <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/eunoiahyunseo/SPACE-SET">
+        <a href="https://kaist-viclab.github.io/SPACE-SET_site/" target="_blank"><img alt="Project Page" src="https://img.shields.io/badge/%F0%9F%8F%A0-Project%20Page-blue"></a>
+        <img src="https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg" alt="arXiv coming soon">
+        <a href="#-citation"><img alt="BibTeX" src="https://img.shields.io/badge/BibTeX-Citation-blue"></a>
+        <a href="https://huggingface.co/hyunseoAsDf/SPACE-SET" target="_blank"><img alt="Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SPACE--SET-yellow"></a>
+        <a href="https://github.com/KAIST-VICLab/SPACE-SET"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/KAIST-VICLab/SPACE-SET"></a>
     </h4>
 </div>
 </div>
@@ -37,7 +38,7 @@
 </div>
 
 ## 📧 News
-- **Nov 2026:** Training code is released for QXS-SAROPT, SAR2Opt, SAR-EO and SpaceNet6. Results and checkpoints currently cover QXS-SAROPT and SAR2Opt; checkpoints trained on SAR-EO and SpaceNet6 will be released on Hugging Face.
+- **Nov 2026:** Training code is released for QXS-SAROPT, SAR2Opt, SAR-EO and SpaceNet6. Results and checkpoints currently cover QXS-SAROPT and SAR2Opt. Checkpoints trained on SAR-EO and SpaceNet6 will be released on [Hugging Face](https://huggingface.co/hyunseoAsDf/SPACE-SET).
 - **Nov 2026:** This repository is created.
 
 ## 📖 Abstract
@@ -62,7 +63,7 @@ On QXS-SAROPT, the two-step model leads on four of five quality metrics with 2 n
 </div>
 <br>
 
-**Please visit our [project page](https://eunoiahyunseo.github.io/SPACE-SET_site/) for the interactive comparison and more results.**
+**Please visit our [project page](https://kaist-viclab.github.io/SPACE-SET_site/) for the interactive comparison and more results.**
 
 ## 🖼️ Method Overview
 
@@ -78,27 +79,26 @@ On QXS-SAROPT, the two-step model leads on four of five quality metrics with 2 n
 ## 🚀 Code Release
 - ✅ Training code for QXS-SAROPT and SAR2Opt (EPT, SPA, one- and two-step LFA)
 - ✅ Training code for SAR-EO and SpaceNet6
-- ✅ Checkpoints for QXS-SAROPT and SAR2Opt
+- ✅ Checkpoints for [QXS-SAROPT](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt) and [SAR2Opt](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt)
 - ⬜ Checkpoints for SAR-EO and SpaceNet6
 
 ## 🤗 Model Weights
 
-SPACE-SET checkpoints are distributed through the Hugging Face Hub. The link will be added to the badge at the top of
-this page.
+The [Hugging Face model card](https://huggingface.co/hyunseoAsDf/SPACE-SET) lists the training steps and shows how to download and load the weights.
 
-| Dataset | Checkpoints |
-|---|---|
-| QXS-SAROPT | ✅ Released |
-| SAR2Opt | ✅ Released |
-| SAR-EO | 🔜 Coming soon |
-| SpaceNet6 | 🔜 Coming soon |
+| Dataset | Checkpoints | Model folders |
+|---|---|---|
+| QXS-SAROPT | ✅ [Released](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt) | [EPT](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt/ept) · [SPA](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt/spa) · [LFA 1-step](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt/lfa-1step) · [LFA 2-step](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/qxs-saropt/lfa-2step) |
+| SAR2Opt | ✅ [Released](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt) | [EPT](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt/ept) · [SPA](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt/spa) · [LFA 1-step](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt/lfa-1step) · [LFA 2-step](https://huggingface.co/hyunseoAsDf/SPACE-SET/tree/main/sar2opt/lfa-2step) |
+| SAR-EO | 🔜 Coming soon | — |
+| SpaceNet6 | 🔜 Coming soon | — |
 
 Training does not use these checkpoints: every run starts from the upstream pretrained models listed under Training.
 
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/eunoiahyunseo/SPACE-SET.git
+git clone https://github.com/KAIST-VICLab/SPACE-SET.git
 cd SPACE-SET
 conda env create -f environment.yml
 conda activate spaceset
