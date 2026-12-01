@@ -8,9 +8,9 @@
 <div align="center">
 <h2>SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation</h2>
 <div>
-    Hyunseo Lee&nbsp;&nbsp;&nbsp;&nbsp;
-    Jeonghyeok Do<sup>†</sup>&nbsp;&nbsp;&nbsp;&nbsp;
-    Munchurl Kim<sup>†</sup>
+    <a href="https://eunoiahyunseo.github.io/" target="_blank">Hyunseo Lee</a>&nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://jeonghyeokdo.github.io/" target="_blank">Jeonghyeok Do</a><sup>†</sup>&nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://scholar.google.com/citations?user=bGXte_4AAAAJ" target="_blank">Munchurl Kim</a><sup>†</sup>
 </div>
 <div>
     Korea Advanced Institute of Science and Technology (KAIST), South Korea
@@ -21,7 +21,7 @@
 <div>
     <h4 align="center">
         <a href="https://kaist-viclab.github.io/SPACE-SET_site/" target="_blank"><img alt="Project Page" src="https://img.shields.io/badge/%F0%9F%8F%A0-Project%20Page-blue"></a>
-        <img src="https://img.shields.io/badge/arXiv-Coming%20Soon-b31b1b.svg" alt="arXiv coming soon">
+        <a href="https://arxiv.org/abs/2611.38782" target="_blank"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2611.38782-b31b1b.svg"></a>
         <a href="#-citation"><img alt="BibTeX" src="https://img.shields.io/badge/BibTeX-Citation-blue"></a>
         <a href="https://huggingface.co/hyunseoAsDf/SPACE-SET" target="_blank"><img alt="Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SPACE--SET-yellow"></a>
         <a href="https://github.com/KAIST-VICLab/SPACE-SET"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/KAIST-VICLab/SPACE-SET"></a>
