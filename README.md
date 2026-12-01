@@ -231,7 +231,11 @@ If you find SPACE-SET useful, please consider citing:
 @misc{lee2026spaceset,
   title={SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation},
   author={Lee, Hyunseo and Do, Jeonghyeok and Kim, Munchurl},
-  year={2026}
+  year={2026},
+  eprint={2611.38782},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2611.38782}
 }
 ```
 
